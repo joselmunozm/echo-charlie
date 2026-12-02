@@ -1,0 +1,49 @@
+# SKETCH, not active: GitHub only runs files under .github/workflows/.
+# Move it there only after Jose approves the spike run.
+#
+# Azure side (one-time, by Jose): an Entra ID app registration with a federated
+# credential for this repo (subject e.g. repo:<owner>/echo-charlie:environment:spike),
+# Contributor on the subscription or a pre-created scope, and these repo variables
+# (variables, not secrets: they are identifiers, not credentials):
+#   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_LOCATION
+# Secret: TOFU_STATE_PASSPHRASE (also kept in the password manager).
+name: spike-iac
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the plan (otherwise plan only)
+        type: boolean
+        default: false
+
+concurrency:
+  group: tofu-state  # option B has no lock: one run at a time
+  cancel-in-progress: false
+
+permissions:
+  id-token: write  # lets the provider request the GitHub OIDC token
+  contents: read
+
+jobs:
+  tofu:
+    runs-on: ubuntu-latest
+    environment: spike
+    defaults:
+      run:
+        working-directory: spikes/iac
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_location: ${{ vars.AZURE_LOCATION }}
+      TF_VAR_state_passphrase: ${{ secrets.TOFU_STATE_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+      # Missing on purpose: checking out the encrypted state from echo-charlie-data
+      # and committing it back after apply. Decide that once ADR-0004 is accepted.
+      - run: tofu init
+      - run: tofu plan -out=spike.tfplan
+      - if: ${{ inputs.apply }}
+        run: tofu apply spike.tfplan
