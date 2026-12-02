@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   generate-description:
-    # Skip PRs opened by bots (like Dependabot)
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
 
@@ -21,7 +20,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Generate and update PR description
+      - name: Fill in PR template
         uses: actions/github-script@v7
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -29,10 +28,13 @@ jobs:
           script: |
             const { execSync } = require('child_process');
 
-            // 1. Get the git diff between base and head branches (truncated to stay within free token limits)
+            // 1. Get the git diff (excluding common lockfiles so actual code changes fit in the token limit)
             const baseSha = context.payload.pull_request.base.sha;
             const headSha = context.payload.pull_request.head.sha;
-            const rawDiff = execSync(`git diff ${baseSha} ${headSha}`, { maxBuffer: 1024 * 1024 * 10 }).toString();
+            const rawDiff = execSync(
+              `git diff ${baseSha} ${headSha} -- . ':(exclude)package-lock.json' ':(exclude)yarn.lock' ':(exclude)pnpm-lock.yaml'`,
+              { maxBuffer: 1024 * 1024 * 10 }
+            ).toString();
             const diff = rawDiff.slice(0, 18000);
 
             if (!diff.trim()) {
@@ -40,8 +42,20 @@ jobs:
               return;
             }
 
-            // 2. Call the GitHub Models inference API using gpt-4o-mini (high free rate limit)
-            const response = await fetch('https://models.github.ai/inference/chat/completions', {
+            // 2. Capture the pre-populated template from the opened PR
+            const existingBody = (context.payload.pull_request.body || '').trim();
+
+            // 3. Adjust instructions based on whether a PR template is present
+            const systemPrompt = existingBody
+              ? 'You are a senior software engineer. Complete the provided Pull Request template using the git diff. Keep all original headings, Markdown structure, and formatting intact. Fill in placeholder descriptions, tick applicable checkboxes ([x]) only when clearly supported by the diff (leave others as [ ]), and leave manual verification steps unchecked if they cannot be confirmed from code alone. Output ONLY the completed template without wrapping it in markdown code blocks.'
+              : 'You are a senior software engineer. Write a clear, concise GitHub Pull Request description based on the provided git diff. Use Markdown with two sections: "## Summary" and "## Key Changes". Do not wrap the response in markdown code blocks.';
+
+            const userPrompt = existingBody
+              ? `PR Title: ${context.payload.pull_request.title}\n\nExisting PR Template:\n${existingBody}\n\nGit Diff:\n${diff}`
+              : `PR Title: ${context.payload.pull_request.title}\n\nGit Diff:\n${diff}`;
+
+            // 4. Call GitHub Models API
+            const response = await fetch('https://github.ai', {
               method: 'POST',
               headers: {
                 'Authorization': `Bearer ${process.env.GITHUB_TOKEN}`,
@@ -50,16 +64,10 @@ jobs:
               body: JSON.stringify({
                 model: 'openai/gpt-4o-mini',
                 messages: [
-                  {
-                    role: 'system',
-                    content: 'You are a senior software engineer. Write a clear, concise GitHub Pull Request description based on the provided git diff. Use Markdown with two sections: "## Summary" (2-3 bullet points of what changed and why) and "## Key Changes" (file-level highlights). Do not wrap the response in markdown code blocks.'
-                  },
-                  {
-                    role: 'user',
-                    content: `PR Title: ${context.payload.pull_request.title}\n\nGit Diff:\n${diff}`
-                  }
+                  { role: 'system', content: systemPrompt },
+                  { role: 'user', content: userPrompt }
                 ],
-                temperature: 0.3
+                temperature: 0.2
               })
             });
 
@@ -70,18 +78,12 @@ jobs:
             }
 
             const data = await response.json();
-            const generatedDescription = data.choices[0].message.content;
+            const completedBody = data.choices[0].message.content.trim();
 
-            // 3. Preserve any existing text you wrote when opening the PR
-            const existingBody = context.payload.pull_request.body || '';
-            const updatedBody = existingBody.trim()
-              ? `${existingBody}\n\n---\n${generatedDescription}`
-              : generatedDescription;
-
-            // 4. Update the Pull Request body
+            // 5. Replace the PR body with the completed template
             await github.rest.pulls.update({
               owner: context.repo.owner,
               repo: context.repo.repo,
               pull_number: context.payload.pull_request.number,
-              body: updatedBody
+              body: completedBody
             });
