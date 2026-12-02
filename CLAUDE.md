@@ -39,6 +39,7 @@ Echo Charlie is a copilot that, from a Spanish aircraft registration, lists the 
 ## Git workflow
 
 - Work only on `feature/<topic>` branches, in both repos. Never commit to `main`; changes reach `main` through a pull request.
+- Claude pushes feature branches when asked, but never opens, edits or merges pull requests: Jose does that.
 - pre-commit hooks are the safety net in both repos and enforce:
     - commits only on `feature/*`;
     - no secrets (gitleaks, private keys);
