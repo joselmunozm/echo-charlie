@@ -158,7 +158,7 @@ Normalization can therefore be redone without downloading again.
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](adr/0001-data-store-azure-sql-free.md) | Azure SQL free offer as the single store | Accepted |
-| [0002](adr/0002-fixed-workflows-single-agent.md) | Deterministic tools; agents split by question type; single-agent baseline built first | Proposed |
+| [0002](adr/0002-fixed-workflows-single-agent.md) | Deterministic tools; agents split by question type; single-agent baseline built first | Accepted |
 | [0003](adr/0003-initial-vertical-slice.md) | First slice: Piper PA-28 and Cessna 150/152/172 | Accepted |
 | [0004](adr/0004-iac-tool-and-state.md) | OpenTofu with encrypted state in the private repo | Accepted |
 
