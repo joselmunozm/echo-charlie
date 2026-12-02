@@ -150,7 +150,7 @@ Normalization can therefore be redone without downloading again.
 | Catalog cannot map old variants (C172 TCDS covers only 172R/S; 172N is the most common C172 in Spain) | Missed ADs on P1 | Hand-curated alias file in the private repo; resolution measured on 100 labelled registrations; unresolved means abstain |
 | EASA forbids or blocks automated download | No AD ingestion | Slice-only, cached, rate-limited; question sent to EASA; manual export as fallback |
 | Free-tier limits (OpenRouter 50 per day, Azure SQL 100k vCore-s per month) | Slow evals, paused database | Deterministic path needs no model; recorded responses in tests; database pauses rather than bills |
-| Azure trial ends 31 Dec 2026 | Subscription disabled with the database inside | Switch to pay-as-you-go and set a €1–2 budget alert before the first deploy (Week 3) |
+| Azure trial is disabled after 30 days (verified, [IaC spike](spikes/2026-12-iac.md)) | Deployed resources stop | Accepted by Jose (2026-12-02): the project is meant to finish within the trial; if not, recreate the environment in another subscription from IaC, whose state lives outside Azure ([ADR-0004](adr/0004-iac-tool-and-state.md)). No pay-as-you-go |
 | Registry layout changes between editions | Ingestion breaks or silently drops rows | Parser asserts unique registrations and a row count within ±5% of the previous edition, or fails |
 
 ## 7. Decisions
@@ -160,7 +160,7 @@ Normalization can therefore be redone without downloading again.
 | [0001](adr/0001-data-store-azure-sql-free.md) | Azure SQL free offer as the single store | Accepted |
 | [0002](adr/0002-fixed-workflows-single-agent.md) | Deterministic tools; agents split by question type; single-agent baseline built first | Proposed |
 | [0003](adr/0003-initial-vertical-slice.md) | First slice: Piper PA-28 and Cessna 150/152/172 | Accepted |
-| [0004](adr/0004-iac-tool-and-state.md) | HCP Terraform, or OpenTofu with encrypted state | Proposed |
+| [0004](adr/0004-iac-tool-and-state.md) | OpenTofu with encrypted state in the private repo | Accepted |
 
 Smaller decisions already fixed in the general plan are not repeated as ADRs:
 
