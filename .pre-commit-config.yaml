@@ -1,0 +1,46 @@
+# Safety net run on every commit. Setup and rules: CLAUDE.md ("Git workflow").
+# CI runs the same hooks, so skipping them locally (--no-verify) does not get past review.
+# mypy and import-linter join when the uv workspace exists (phase 1 plan, Task 6).
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: no-commit-to-branch
+        name: commit only on feature/* branches
+        args: [--branch, main, --pattern, '^(?!feature/).+']
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        types_or: [python, pyi]  # leave code samples in Markdown docs as written
+      - id: ruff-format
+        types_or: [python, pyi]
+
+  - repo: local
+    hooks:
+      - id: forbid-data-files
+        name: data files belong in echo-charlie-data
+        entry: >-
+          Data files (PDF, CSV, Excel, Parquet, anything under data/) must go to the
+          private repo echo-charlie-data, never to this public repo.
+        language: fail
+        files: '(^|/)data/|\.(pdf|csv|xlsx?|parquet)$'
