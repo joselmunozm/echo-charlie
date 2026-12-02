@@ -55,7 +55,7 @@ jobs:
               : `PR Title: ${context.payload.pull_request.title}\n\nGit Diff:\n${diff}`;
 
             // 4. Call GitHub Models API
-            const response = await fetch('https://github.ai', {
+            const response = await fetch('https://models.github.ai', {
               method: 'POST',
               headers: {
                 'Authorization': `Bearer ${process.env.GITHUB_TOKEN}`,
