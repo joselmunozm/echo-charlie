@@ -36,6 +36,24 @@ Echo Charlie is a copilot that, from a Spanish aircraft registration, lists the 
 - Agents reach data only through typed tools (`identificar_aeronave`, `buscar_directivas`, `leer_directiva`, `consulta_sql`, `buscar_normativa`, `calcular_plazo`). The aircraft step passes a structured model id, never free text. Only model-written SQL (`consulta_sql`) goes through the read-only sqlglot guard, which fails closed.
 - No source website is queried while answering; ingestion is batch only. The only exception is fetching a not-yet-ingested AD PDF.
 
+## Git workflow
+
+- Work only on `feature/<topic>` branches, in both repos. Never commit to `main`; changes reach `main` through a pull request.
+- pre-commit hooks are the safety net in both repos and enforce:
+    - commits only on `feature/*`;
+    - no secrets (gitleaks, private keys);
+    - no files over 500 KB in the public repo, 20 MB in the data repo;
+    - no data files in the public repo;
+    - valid YAML/TOML/JSON;
+    - ruff on Python files.
+- Never bypass the hooks (`--no-verify`, `SKIP=…`). If a hook is wrong, fix its configuration in its own commit. CI runs the same hooks.
+- One-time setup per machine and clone:
+    - `uv tool install pre-commit`;
+    - `pre-commit install --allow-missing-config` in this repo. The flag is needed because the hook lives in the `.git` shared by the main checkout and every worktree, and a checkout without `.pre-commit-config.yaml` must not be blocked;
+    - `pre-commit install` in `echo-charlie-data`.
+- Update hook versions with `pre-commit autoupdate`, on a feature branch.
+- In `echo-charlie-data` the fixers never touch `raw/`, `extracted/`, `snapshot/` or `cache/`. Data files must stay byte-for-byte as their manifests record.
+
 ## Engineering rules
 
 - Layout: uv workspace `packages/{core,api,ui,ingest}`. `core` imports nothing from `api`, `ui` or `ingest` (import-linter). Tests in `tests/{unit,llm_behavior,sql,integration,e2e}`, evals in `evals/`.
