@@ -45,7 +45,7 @@ No real model was run: see [Real model run](#real-model-run). These numbers meas
 
 ## Findings
 
-1. **The comparison harness is cheap.** About 400 lines and 1 s to run, and almost all of it (tools, scorer, cases) is what Phase 1 Task 17 needs anyway.
+1. **The comparison harness is cheap.** About 900 lines of Python after formatting, tests included, runs in 1 s, and almost all of it (tools, scorer, cases) is what Phase 1 Task 17 needs anyway.
 2. **With perfect decisions both designs score the same (17/17).** The tools and the structured hand-off make the right answer reachable in both. So any score difference will come only from how a real model behaves (routing errors, lost citations when the orchestrator summarizes, abstention phrasing). The eval can show that difference only with a real model.
 3. **Multi-agent roughly doubles model calls** (4.9 vs 2.5 per question; worst case 10 vs 5). This is structural: every delegation adds a sub-agent loop of at least two calls. On the OpenRouter free tier (50 requests per day, see below) that matters more than accuracy points.
 4. **The step limit is per agent loop, not per question.** In the multi-agent design a question can reach 8 orchestrator calls plus 8 per sub-agent call, so "limit of 8" does not bound the cost of a question. ADR-0002 should say which one it means.
