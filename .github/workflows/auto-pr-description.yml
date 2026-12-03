@@ -22,7 +22,7 @@ jobs:
       - name: Fill in PR template
         uses: actions/github-script@v7
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         with:
           script: |
             const { execSync } = require('child_process');
@@ -53,15 +53,20 @@ jobs:
               ? `PR Title: ${context.payload.pull_request.title}\n\nExisting PR Template:\n${existingBody}\n\nGit Diff:\n${diff}`
               : `PR Title: ${context.payload.pull_request.title}\n\nGit Diff:\n${diff}`;
 
-            // 4. Call GitHub Models API
-            const response = await fetch('https://models.inference.ai.azure.com', {
+            // 4. Call OpenRouter's free-model route
+            if (!process.env.OPENROUTER_API_KEY) {
+              core.setFailed('OPENROUTER_API_KEY secret is not configured.');
+              return;
+            }
+
+            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
               method: 'POST',
               headers: {
-                'Authorization': `Bearer ${process.env.GITHUB_TOKEN}`,
+                'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
                 'Content-Type': 'application/json'
               },
               body: JSON.stringify({
-                model: 'openai/gpt-4o-mini',
+                model: 'openrouter/free',
                 messages: [
                   { role: 'system', content: systemPrompt },
                   { role: 'user', content: userPrompt }
