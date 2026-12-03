@@ -1,0 +1,12 @@
+[project]
+name = "agent-baseline-spike"
+version = "0.0.0"
+description = "Throwaway spike: single-agent baseline vs multi-agent, over stubbed tools."
+requires-python = ">=3.12"
+dependencies = ["langchain", "langgraph"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
