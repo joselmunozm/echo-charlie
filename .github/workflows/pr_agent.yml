@@ -1,8 +1,7 @@
 on:
   pull_request:
-    # PR-Agent skips synchronize by default. Include it in github_action_config.pr_actions
-    # for auto commands, or enable github_action_config.handle_push_trigger for push_commands (takes precedence).
-    types: [opened, reopened, ready_for_review, synchronize]
+    # Skip synchronize to avoid rerunning the model for every new commit.
+    types: [opened, reopened, ready_for_review]
   issue_comment:
 jobs:
   pr_agent_job:
@@ -12,14 +11,14 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
-    name: Run pr agent on every pull request, respond to user comments
+    name: Run PR Agent on PR events and user commands
     steps:
       - name: PR Agent action step
         id: pragent
         uses: the-pr-agent/pr-agent@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          config.model: "gemini/gemini-3.8-flash"
-          config.fallback_models: '["gemini/gemini-3.5-flash-lite"]'
-          github_action_config.pr_actions: '["opened", "reopened", "ready_for_review", "synchronize"]'
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          config.model: "openrouter/free"
+          config.fallback_models: '[]'
+          github_action_config.pr_actions: '["opened", "reopened", "ready_for_review"]'

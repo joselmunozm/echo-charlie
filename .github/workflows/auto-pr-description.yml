@@ -1,0 +1,111 @@
+name: Auto-Generate PR Description
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  generate-description:
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fill in PR template
+        uses: actions/github-script@v7
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        with:
+          script: |
+            const { execFileSync } = require('child_process');
+
+            // 1. Fetch the PR head ref so the diff is available in the base repository clone.
+            const baseSha = context.payload.pull_request.base.sha;
+            const prNumber = context.payload.pull_request.number;
+            const headRef = `refs/remotes/origin/pr/${prNumber}`;
+            execFileSync('git', [
+              'fetch',
+              'origin',
+              `+refs/pull/${prNumber}/head:${headRef}`
+            ]);
+            const rawDiff = execFileSync(
+              'git',
+              [
+                'diff',
+                baseSha,
+                headRef,
+                '--',
+                '.',
+                ':(exclude)package-lock.json',
+                ':(exclude)yarn.lock',
+                ':(exclude)pnpm-lock.yaml'
+              ],
+              { maxBuffer: 1024 * 1024 * 10 }
+            ).toString();
+            const diff = rawDiff.slice(0, 18000);
+
+            if (!diff.trim()) {
+              core.info('No code diff found. Skipping.');
+              return;
+            }
+
+            // 2. Capture the pre-populated template from the opened PR
+            const existingBody = (context.payload.pull_request.body || '').trim();
+
+            // 3. Adjust instructions based on whether a PR template is present
+            const systemPrompt = existingBody
+              ? 'You are a senior software engineer. Complete the provided Pull Request template using the git diff. Keep all original headings, Markdown structure, and formatting intact. Fill in placeholder descriptions, tick applicable checkboxes ([x]) only when clearly supported by the diff (leave others as [ ]), and leave manual verification steps unchecked if they cannot be confirmed from code alone. Output ONLY the completed template without wrapping it in markdown code blocks.'
+              : 'You are a senior software engineer. Write a clear, concise GitHub Pull Request description based on the provided git diff. Use Markdown with two sections: "## Summary" and "## Key Changes". Do not wrap the response in markdown code blocks.';
+
+            const userPrompt = existingBody
+              ? `PR Title: ${context.payload.pull_request.title}\n\nExisting PR Template:\n${existingBody}\n\nGit Diff:\n${diff}`
+              : `PR Title: ${context.payload.pull_request.title}\n\nGit Diff:\n${diff}`;
+
+            // 4. Call OpenRouter's free-model route
+            if (!process.env.OPENROUTER_API_KEY) {
+              core.setFailed('OPENROUTER_API_KEY secret is not configured.');
+              return;
+            }
+
+            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                model: 'openrouter/free',
+                messages: [
+                  { role: 'system', content: systemPrompt },
+                  { role: 'user', content: userPrompt }
+                ],
+                temperature: 0.2
+              })
+            });
+
+            if (!response.ok) {
+              const errText = await response.text();
+              core.setFailed(`OpenRouter API error (${response.status}): ${errText}`);
+              return;
+            }
+
+            const data = await response.json();
+            const completedBody = data.choices[0].message.content.trim();
+
+            // 5. Replace the PR body with the completed template
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              body: completedBody
+            });
