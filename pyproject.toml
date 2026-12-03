@@ -35,14 +35,22 @@ dev = [
 
 [tool.ruff]
 target-version = "py313"
-line-length = 100
+line-length = 99  # PEP 8 allows up to 99 for team-maintained code
 extend-exclude = ["spikes", "*.md"]  # leave code samples in Markdown docs as written
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "PL"]
+# PEP 8 (pycodestyle E/W, pep8-naming N), PEP 257 docstrings (D), no implicit
+# namespace packages (INP: every package has an __init__.py), plus bug and style checks.
+select = ["E", "W", "F", "N", "D", "INP", "I", "UP", "B", "SIM", "PL"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72  # PEP 8: comments and docstrings wrap at 72
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["PLR2004"]
+"tests/**" = ["PLR2004", "D", "INP001"]  # pytest test folders are not packages
 
 [tool.mypy]
 files = ["packages"]
@@ -67,6 +75,7 @@ strict_equality = true
 testpaths = ["tests"]
 addopts = "--strict-markers -m 'not e2e'"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "llm_behavior: agent behaviour tests with a fake or recorded model",
     "e2e: end-to-end with a real model, manual only",
