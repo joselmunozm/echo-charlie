@@ -1,7 +1,7 @@
 on:
   pull_request:
-    # Skip synchronize to avoid rerunning the model for every new commit.
-    types: [opened, reopened, ready_for_review]
+    # Review each new commit so the required check is refreshed.
+    types: [opened, reopened, ready_for_review, synchronize]
   issue_comment:
 jobs:
   pr_agent_job:
@@ -11,7 +11,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
-    name: Run PR Agent on PR events and user commands
+    name: Run pr agent on every pull request, respond to user comments
     steps:
       - name: PR Agent action step
         id: pragent
@@ -21,4 +21,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           config.model: "openrouter/free"
           config.fallback_models: '[]'
-          github_action_config.pr_actions: '["opened", "reopened", "ready_for_review"]'
+          github_action_config.auto_review: "true"
+          github_action_config.auto_describe: "false"
+          github_action_config.auto_improve: "false"
+          github_action_config.pr_actions: '["opened", "reopened", "ready_for_review", "synchronize"]'
