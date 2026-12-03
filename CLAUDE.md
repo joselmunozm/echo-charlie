@@ -52,7 +52,8 @@ Echo Charlie is a copilot that, from a Spanish aircraft registration, lists the 
 - One-time setup per machine and clone:
     - `uv tool install pre-commit`;
     - `pre-commit install --allow-missing-config` in this repo. The flag is needed because the hook lives in the `.git` shared by the main checkout and every worktree, and a checkout without `.pre-commit-config.yaml` must not be blocked;
-    - `pre-commit install` in `echo-charlie-data`.
+    - `pre-commit install` in `echo-charlie-data`;
+    - keep the virtual environment out of `~/Documents`, which iCloud syncs: iCloud marks files in it hidden, and Python 3.13 skips hidden `.pth` files, which breaks the workspace imports. In each checkout or worktree, run `ln -s ~/.venvs/echo-charlie/<checkout-name> .venv` before `uv sync --all-packages`.
 - Update hook versions with `pre-commit autoupdate`, on a feature branch.
 - In `echo-charlie-data` the fixers never touch `raw/`, `extracted/`, `snapshot/` or `cache/`. Data files must stay byte-for-byte as their manifests record.
 
