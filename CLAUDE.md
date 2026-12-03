@@ -48,7 +48,6 @@ Echo Charlie is a copilot that, from a Spanish aircraft registration, lists the 
     - valid YAML/TOML/JSON;
     - ruff on Python files.
 - Never bypass the hooks (`--no-verify`, `SKIP=…`). If a hook is wrong, fix its configuration in its own commit. CI runs the same hooks.
-- **PR titles follow Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:`…). A squash merge turns the PR title into the commit on `main`; `pr-title.yml` checks it.
 - **Third-party actions are pinned to a full commit SHA**, with the release tag in a comment. Dependabot (`.github/dependabot.yml`) proposes the new SHAs. A tag or `@main` can change under us without review.
 - One-time setup per machine and clone:
     - `uv tool install pre-commit`;
