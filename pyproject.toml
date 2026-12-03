@@ -41,7 +41,17 @@ extend-exclude = ["spikes", "*.md"]  # leave code samples in Markdown docs as wr
 [tool.ruff.lint]
 # PEP 8 (pycodestyle E/W, pep8-naming N), PEP 257 docstrings (D), no implicit
 # namespace packages (INP: every package has an __init__.py), plus bug and style checks.
-select = ["E", "W", "F", "N", "D", "INP", "I", "UP", "B", "SIM", "PL"]
+select = [
+    "E", "W", "F", "N", "D", "INP", "I", "UP", "B", "SIM", "PL",
+    "T20",  # no print() in library code
+    "TC",   # type-only imports go under TYPE_CHECKING
+    "ARG",  # unused arguments
+    "RUF",  # ruff's own checks, including stale noqa comments
+    "LOG",  # logging call style
+    "C4",   # comprehension style
+    "PIE",  # miscellaneous simplifications
+    "PT",   # pytest style
+]
 
 [tool.ruff.lint.pydocstyle]
 convention = "pep257"

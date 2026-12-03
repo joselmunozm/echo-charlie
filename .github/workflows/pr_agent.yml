@@ -5,23 +5,38 @@ on:
   issue_comment:
 jobs:
   pr_agent_job:
-    if: ${{ github.event.sender.type != 'Bot' }}
+    # The repo is public: only the owner and collaborators may trigger the
+    # agent by comment, since it runs with the OpenRouter key.
+    if: >-
+      ${{ github.event.sender.type != 'Bot' && (github.event_name != 'issue_comment'
+      || contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+      github.event.comment.author_association)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       issues: write
       pull-requests: write
     name: Run pr agent on every pull request, respond to user comments
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      config.model: "openrouter/free"
+      config.fallback_models: '[]'
+      github_action_config.auto_review: "true"
+      github_action_config.auto_describe: "false"
+      github_action_config.auto_improve: "false"
+      github_action_config.pr_actions: '["opened", "reopened", "ready_for_review", "synchronize"]'
     steps:
+      # The free OpenRouter model sometimes returns an empty answer, so a
+      # failed first attempt is retried once before the check fails.
       - name: PR Agent action step
         id: pragent
-        uses: the-pr-agent/pr-agent@main
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          config.model: "openrouter/free"
-          config.fallback_models: '[]'
-          github_action_config.auto_review: "true"
-          github_action_config.auto_describe: "false"
-          github_action_config.auto_improve: "false"
-          github_action_config.pr_actions: '["opened", "reopened", "ready_for_review", "synchronize"]'
+        continue-on-error: true
+        # Pinned to the v0.51.0 release commit, the code that already ran from @main.
+        uses: the-pr-agent/pr-agent@e34269a5faca6de7c5ef29b0a8eee417ee3019d0 # v0.51.0
+      - name: Wait before retrying
+        if: steps.pragent.outcome == 'failure'
+        run: sleep 60
+      - name: PR Agent action step (retry)
+        if: steps.pragent.outcome == 'failure'
+        uses: the-pr-agent/pr-agent@e34269a5faca6de7c5ef29b0a8eee417ee3019d0 # v0.51.0
