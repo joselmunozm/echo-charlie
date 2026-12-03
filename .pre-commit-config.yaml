@@ -44,6 +44,7 @@ repos:
           private repo echo-charlie-data, never to this public repo.
         language: fail
         files: '(^|/)data/|\.(pdf|csv|xlsx?|parquet)$'
+        exclude: '^packages/core/src/echo_core/data/[^/]+\.py$'  # the data-access package: Python only
       - id: mypy
         name: mypy (workspace environment)
         entry: uv run mypy
