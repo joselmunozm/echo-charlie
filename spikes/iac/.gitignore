@@ -1,0 +1,5 @@
+# State and plans never go to the public repo, even encrypted.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
