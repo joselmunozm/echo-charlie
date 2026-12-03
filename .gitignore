@@ -225,3 +225,4 @@ __marimo__/
 data/
 *.pdf
 .langfuse/
+.import_linter_cache/

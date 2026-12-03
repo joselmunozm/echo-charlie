@@ -1,0 +1,18 @@
+[project]
+name = "echo-api"
+version = "0.1.0"
+description = "HTTP and MCP layer for Echo Charlie"
+requires-python = ">=3.13"
+dependencies = [
+    "echo-core",
+    "fastapi>=0.165.1",
+    "pydantic-settings>=2.16.4",
+    "uvicorn>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.18,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+echo-core = { workspace = true }
