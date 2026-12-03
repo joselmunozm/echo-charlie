@@ -1,7 +1,8 @@
 # ADR-0002: Deterministic tools, agents split by question type, and a single-agent baseline built first
 
-- Status: Proposed. The agent split and the tools are already agreed; only the build order (single-agent baseline first) is new.
+- Status: Accepted (Jose, 2026-12-02): single-agent baseline first, because model usage must stay low on free quotas.
 - Date: 2026-12-02
+- Evidence: [agent baseline spike](../spikes/2026-12-agent-baseline.md)
 
 ## Context
 
@@ -36,13 +37,15 @@ The design agreed on 1 Dec 2026 is as follows.
 ## Decision
 
 1. Each tool's logic is plain Python in `core`, unit-tested without a model. The tools only expose that logic. Applicability is never decided by the model.
-2. The single-agent baseline is **proposed** to be built first, in Phase 1, Week 4. It has the same tools and a hard limit of 8 steps. The multi-agent version (orchestrator + three agents) follows in Phase 2, and the mandatory experiment compares the two.
+2. The single-agent baseline is built first, in Phase 1, Week 4. It has the same tools and a hard limit of 8 steps. The multi-agent version (orchestrator + three agents) follows in Phase 2, and the mandatory experiment compares the two.
 
 ## Why build the baseline first
 
 - The experiment needs both versions. Building the simpler one first gives a working end-to-end result sooner.
 - The tools, their descriptions and the abstention tests are shared, so nothing built for the baseline is thrown away.
 - Phase 1 covers only P1 (which ADs may affect my aircraft) and P3 (what AD N requires). The regulations agent has nothing to do until the regulations source is ingested in Phase 2.
+
+- **Model usage (measured in the spike, fake model).** On the same tools and questions, the multi-agent design makes about twice the model calls per question (4.9 vs 2.5; worst case 10 vs 5). With free quotas such as OpenRouter's 50 requests per day, the baseline is the cheaper default.
 
 ## Alternatives considered
 
