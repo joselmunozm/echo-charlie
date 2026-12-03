@@ -1,0 +1,16 @@
+[project]
+name = "echo-ingest"
+version = "0.1.0"
+description = "Batch ingestion of the registry and directives for Echo Charlie"
+requires-python = ">=3.13"
+dependencies = [
+    "echo-core",
+    "pdfplumber>=0.11.11",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.18,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+echo-core = { workspace = true }
