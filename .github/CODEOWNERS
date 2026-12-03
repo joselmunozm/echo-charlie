@@ -1,0 +1,4 @@
+# Workflows and update settings change how code is checked and released.
+/.github/workflows/ @joselmunozm
+/.github/dependabot.yml @joselmunozm
+/.github/CODEOWNERS @joselmunozm
