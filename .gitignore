@@ -225,3 +225,6 @@ __marimo__/
 data/
 *.pdf
 .langfuse/
+.import_linter_cache/
+# Python package for data access, not data files (see .pre-commit-config.yaml)
+!packages/core/src/echo_core/data/

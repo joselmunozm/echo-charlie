@@ -1,0 +1,91 @@
+[project]
+name = "echo-charlie"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "echo-api",
+    "echo-core",
+    "echo-ingest",
+    "echo-ui",
+]
+
+[tool.uv.workspace]
+members = [
+    "packages/core",
+    "packages/api",
+    "packages/ingest",
+    "packages/ui",
+]
+
+[tool.uv.sources]
+echo-core = { workspace = true }
+echo-api = { workspace = true }
+echo-ingest = { workspace = true }
+echo-ui = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 99  # PEP 8 allows up to 99 for team-maintained code
+extend-exclude = ["spikes", "*.md"]  # leave code samples in Markdown docs as written
+
+[tool.ruff.lint]
+# PEP 8 (pycodestyle E/W, pep8-naming N), PEP 257 docstrings (D), no implicit
+# namespace packages (INP: every package has an __init__.py), plus bug and style checks.
+select = ["E", "W", "F", "N", "D", "INP", "I", "UP", "B", "SIM", "PL"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72  # PEP 8: comments and docstrings wrap at 72
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "D", "INP001"]  # pytest test folders are not packages
+
+[tool.mypy]
+files = ["packages"]
+plugins = ["pydantic.mypy"]
+python_version = "3.13"
+
+[[tool.mypy.overrides]]
+module = ["echo_core.*"]
+# Per-module `strict = true` leaked to every module with mypy 2.4.1, so the strict flags are listed.
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_any_generics = true
+disallow_subclassing_any = true
+check_untyped_defs = true
+warn_return_any = true
+no_implicit_reexport = true
+strict_equality = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -m 'not e2e'"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "llm_behavior: agent behaviour tests with a fake or recorded model",
+    "e2e: end-to-end with a real model, manual only",
+]
+
+[tool.importlinter]
+root_packages = ["echo_core", "echo_api", "echo_ingest", "echo_ui"]
+
+[[tool.importlinter.contracts]]
+name = "core imports nothing from api, ui or ingest"
+type = "forbidden"
+source_modules = ["echo_core"]
+forbidden_modules = ["echo_api", "echo_ui", "echo_ingest"]
