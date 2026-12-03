@@ -62,3 +62,16 @@ Echo Charlie is a copilot that, from a Spanish aircraft registration, lists the 
 - Pydantic at every boundary, with frozen domain models.
 - Automated tests never call a real model (fake model or recorded responses) and CI never touches the real database. E2E with the real model is manual only (`e2e.yml`).
 - Quality gates: ruff, mypy (strict in `core`), pytest, import-linter, pre-commit.
+
+## Code style
+
+ruff enforces these rules; the config lives in the root `pyproject.toml`.
+
+- **PEP 8.** Lines up to 99 characters (PEP 8's limit for team-maintained code); comments and docstrings wrap at 72. Naming follows PEP 8 (pep8-naming).
+- **PEP 257 docstrings** on public modules, classes and functions (pydocstyle, `pep257` convention). Tests are exempt.
+- **Packages:**
+    - every package has an `__init__.py`, so there are no implicit namespace packages;
+    - no `__init__.py` is empty: it starts with a docstring saying what the package holds;
+    - a subpackage is created together with its first module, never as an empty placeholder.
+- `py.typed` (the PEP 561 marker) is the only file that is empty on purpose.
+- Test folders are not packages: no `__init__.py` under `tests/`.
