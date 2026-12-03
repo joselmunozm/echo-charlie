@@ -62,6 +62,16 @@ Echo Charlie is a copilot that, from a Spanish aircraft registration, lists the 
 - Pydantic at every boundary, with frozen domain models.
 - Automated tests never call a real model (fake model or recorded responses) and CI never touches the real database. E2E with the real model is manual only (`e2e.yml`).
 - Quality gates: ruff, mypy (strict in `core`), pytest, import-linter, pre-commit.
+- **Libraries change faster than memory.** Before using an API or a config option:
+    - read the docs for the version pinned in `uv.lock` (Context7 with that version, or the installed source);
+    - try any new tool configuration in a throwaway directory before applying it to the repo, then check that each gate fails when it should.
+- **Refactors keep behaviour.** A refactor:
+    - keeps runtime behaviour and the public API;
+    - stays inside the modules it was asked to touch;
+    - changes no test, except to rename or move it;
+    - is committed apart from any change in behaviour.
+
+  Run the formatter, mypy and the tests after each step.
 
 ## Code style
 
@@ -75,3 +85,11 @@ ruff enforces these rules; the config lives in the root `pyproject.toml`.
     - a subpackage is created together with its first module, never as an empty placeholder.
 - `py.typed` (the PEP 561 marker) is the only file that is empty on purpose.
 - Test folders are not packages: no `__init__.py` under `tests/`.
+- **Regular expressions without runaway backtracking (ReDoS).** Neither ruff nor CI checks this, so it is a review point. The parsers read long PDF text, where a bad pattern can take super-linear time.
+    - Prefer `str` methods when they are enough: `split`, `partition`, `rpartition`, `startswith`, `endswith`, `in`.
+    - Never combine overlapping or nested quantifiers (`(a+)+`, `(\s*\w*)*`, `.*.*`, `\S+\S*`).
+    - Avoid an unbounded quantifier followed by `$` or `\Z` on long text.
+    - When a regex is needed:
+        - anchor it at the start;
+        - give each quantifier a disjoint character class;
+        - add a test that runs it on a long input (for example 300,000 characters) within a time limit.
