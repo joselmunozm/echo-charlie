@@ -5,7 +5,12 @@ on:
   issue_comment:
 jobs:
   pr_agent_job:
-    if: ${{ github.event.sender.type != 'Bot' }}
+    # The repo is public: only the owner and collaborators may trigger the
+    # agent by comment, since it runs with the OpenRouter key.
+    if: >-
+      ${{ github.event.sender.type != 'Bot' && (github.event_name != 'issue_comment'
+      || contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+      github.event.comment.author_association)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
