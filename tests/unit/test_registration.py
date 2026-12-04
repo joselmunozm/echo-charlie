@@ -1,0 +1,22 @@
+import pytest
+from echo_core.domain.registration import InvalidRegistrationError, normalize_registration
+
+# from echo_core.domain.directive import split_ad_number
+
+
+@pytest.mark.parametrize("raw", ["EC-ABC", "ec-abc", " EC ABC ", "ECABC", "ec_abc"])
+def test_normalizes_spanish_registration(raw):
+    assert normalize_registration(raw) == "EC-ABC"
+
+
+@pytest.mark.parametrize("raw", ["EC-AB1", "ec-ab1", " EC AB1 ", "ECAB1", "ec_ab1"])
+def test_normalizes_spanish_ultralight_registration(raw):
+    assert normalize_registration(raw) == "EC-AB1"
+
+
+@pytest.mark.parametrize(
+    "raw", ["", "D-EABC", "EC-", "EC-ABCD", "EC-1AB", "EC-A12", "N12345", "EC-ÑAB"]
+)
+def test_rejects_non_spanish_or_malformed(raw):
+    with pytest.raises(InvalidRegistrationError):
+        normalize_registration(raw)
