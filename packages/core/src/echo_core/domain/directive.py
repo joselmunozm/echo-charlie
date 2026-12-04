@@ -1,0 +1,18 @@
+"""Rules about airworthiness directive numbers."""
+
+
+def split_ad_number(raw: str) -> tuple[str, int]:
+    """
+    Split an airworthiness directive (AD) number into base and revision.
+
+    Args:
+        raw: The raw AD number string.
+
+    Returns:
+        The base AD number and the revision as an integer.
+    """
+    if "R" in raw:
+        base, revision = raw.split("R", 1)
+        return base, int(revision)
+    else:
+        return raw, 0
