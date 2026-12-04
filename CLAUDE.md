@@ -84,7 +84,7 @@ ruff enforces these rules; the config lives in the root `pyproject.toml`.
 - **Packages:**
     - every package has an `__init__.py`, so there are no implicit namespace packages;
     - no `__init__.py` is empty: it starts with a docstring saying what the package holds;
-    - a subpackage is created together with its first module, never as an empty placeholder.
+    - the `echo_core` subpackages from the plan's file structure exist from the start, each `__init__.py` with its docstring; never delete package structure without asking Jose.
 - `py.typed` (the PEP 561 marker) is the only file that is empty on purpose.
 - Test folders are not packages: no `__init__.py` under `tests/`.
 - **Regular expressions without runaway backtracking (ReDoS).** Neither ruff nor CI checks this, so it is a review point. The parsers read long PDF text, where a bad pattern can take super-linear time.
