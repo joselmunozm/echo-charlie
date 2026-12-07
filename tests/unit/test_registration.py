@@ -1,5 +1,5 @@
 import pytest
-from echo_core.domain.directive import split_ad_number
+from echo_core.domain.directive import InvalidAdNumberError, split_ad_number
 from echo_core.domain.registration import InvalidRegistrationError, normalize_registration
 
 
@@ -27,5 +27,5 @@ def test_ad_number_with_revision_suffix_is_split():
 
 
 def test_ad_number_with_empty_revision_is_rejected():
-    with pytest.raises(InvalidRegistrationError):
+    with pytest.raises(InvalidAdNumberError):
         split_ad_number("2019-0123R")

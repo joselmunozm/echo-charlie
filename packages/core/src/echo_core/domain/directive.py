@@ -1,6 +1,10 @@
 """Rules about airworthiness directive numbers."""
 
 
+class InvalidAdNumberError(ValueError):
+    """Exception raised for invalid airworthiness directive numbers."""
+
+
 def split_ad_number(raw: str) -> tuple[str, int]:
     """
     Split an airworthiness directive (AD) number into base and revision.
