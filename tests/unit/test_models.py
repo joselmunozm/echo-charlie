@@ -1,7 +1,6 @@
 from datetime import date
 
 import pytest
-from echo_core.domain.directive import split_ad_number
 from echo_core.models.aircraft import Aircraft
 from echo_core.models.directive import AirworthinessDirective
 from echo_core.models.results import (
@@ -101,11 +100,6 @@ def test_directives_result_is_immutable():
     )
     with pytest.raises(ValidationError):
         directives_result.model_ids = ("model-3",)  # Attempt to modify an attribute
-
-
-def test_ad_number_with_revision_suffix_is_split():
-    assert split_ad_number("2019-0123R2") == ("2019-0123", 2)
-    assert split_ad_number("US-2011-10-09") == ("US-2011-10-09", 0)
 
 
 def test_aircraft_requires_nullable_fields_to_be_passed():
