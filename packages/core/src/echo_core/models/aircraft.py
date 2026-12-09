@@ -20,6 +20,6 @@ class Aircraft(BaseModel):
     @model_validator(mode="after")
     def _afi_manufacturer_none(self) -> "Aircraft":
         # Registry classes read "AFI - AVION", "AFI - AUTOGIRO", etc.
-        if self.aircraft_class.startswith("AFI") and self.manufacturer is not None:
+        if self.aircraft_class.strip().upper().startswith("AFI") and self.manufacturer is not None:
             raise ValueError("manufacturer must be None for AFI aircraft classes")
         return self

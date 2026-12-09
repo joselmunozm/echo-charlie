@@ -37,7 +37,7 @@ def normalize_registration(raw: str) -> str:
         )
 
     # Remove all whitespaces
-    normalized = normalized.replace(" ", "")
+    normalized = "".join(normalized.split())
 
     # If it doesn't have a hyphen after "EC", insert one
     if len(normalized) > PREFIX_LENGTH and normalized[PREFIX_LENGTH] != "-":
