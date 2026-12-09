@@ -44,6 +44,13 @@ def _split_revision(number: str) -> tuple[str, int]:
 
     base, mark, digits = number.rpartition("R")
     # isascii() keeps out digits such as "²", which int() rejects.
-    if mark and base and digits.isascii() and digits.isdigit():
+    if (
+        mark
+        and base
+        and digits.isascii()
+        and digits.isdigit()
+        and digits.isdigit()
+        and (base[-1].isdigit() or base.endswith("-"))
+    ):
         return base.removesuffix("-"), int(digits)
     return number, 0
