@@ -26,12 +26,11 @@ def split_ad_number(raw: str) -> tuple[str, int]:
         The base AD number and the revision as an integer.
 
     Raises:
-        InvalidAdNumberError: If the number is empty.
+        InvalidAdNumberError: If the number is empty or only spaces.
     """
-    if not raw or not raw.strip():
-        raise InvalidAdNumberError("AD number cannot be empty.")
-
     raw = raw.strip()
+    if not raw:
+        raise InvalidAdNumberError("AD number cannot be empty.")
 
     if raw.endswith(EMERGENCY_SUFFIX) and not raw.endswith(LETTER_REVISION_MARK + "E"):
         base, revision = _split_revision(raw.removesuffix(EMERGENCY_SUFFIX))
@@ -50,7 +49,6 @@ def _split_revision(number: str) -> tuple[str, int]:
         mark
         and base
         and digits.isascii()
-        and digits.isdigit()
         and digits.isdigit()
         and (base[-1].isdigit() or base.endswith("-"))
     ):

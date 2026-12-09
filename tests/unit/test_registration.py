@@ -4,7 +4,19 @@ from echo_core.domain.registration import InvalidRegistrationError, normalize_re
 
 
 @pytest.mark.parametrize(
-    "raw", ["EC-ABC", "ec-abc", " EC ABC ", "ECABC", "ec_abc", "EC- A BC", "EC  ABC", "EC -ABC"]
+    "raw",
+    [
+        "EC-ABC",
+        "ec-abc",
+        " EC ABC ",
+        "ECABC",
+        "ec_abc",
+        "EC- A BC",
+        "EC  ABC",
+        "EC -ABC",
+        "EC\tABC",
+        "EC-\nABC",
+    ],
 )
 def test_normalizes_spanish_registration(raw):
     assert normalize_registration(raw) == "EC-ABC"
@@ -40,6 +52,10 @@ def test_rejects_non_spanish_or_malformed(raw):
         # Swedish letter revisions: Rev-A is the first, Rev-B the next.
         ("SE-1-049-Rev-A", ("SE-1-049", 1)),
         ("SE-1-016-Rev-B", ("SE-1-016", 2)),
+        # "-Rev-E" is letter revision 5, not an emergency suffix.
+        ("SE-1-049-Rev-E", ("SE-1-049", 5)),
+        # Surrounding spaces are ignored.
+        (" 2019-0123R2 ", ("2019-0123", 2)),
     ],
 )
 def test_ad_number_with_revision_suffix_is_split(raw, expected):
@@ -62,12 +78,16 @@ def test_ad_number_with_revision_suffix_is_split(raw, expected):
         "2013-0038-CN",
         "2026-0001-E-CN",
         "R1",
+        # Made up: an "R" plus digits right after a letter is not a
+        # revision.
+        "XX-ABR1",
     ],
 )
 def test_ad_number_without_revision_suffix_is_kept_whole(raw):
     assert split_ad_number(raw) == (raw, 0)
 
 
-def test_empty_ad_number_is_rejected():
+@pytest.mark.parametrize("raw", ["", "   ", "\t\n"])
+def test_empty_ad_number_is_rejected(raw):
     with pytest.raises(InvalidAdNumberError):
-        split_ad_number("")
+        split_ad_number(raw)

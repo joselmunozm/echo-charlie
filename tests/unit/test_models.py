@@ -111,7 +111,14 @@ def test_aircraft_requires_nullable_fields_to_be_passed():
 # Real registry classes: every amateur-built class starts with "AFI".
 @pytest.mark.parametrize(
     "aircraft_class",
-    ["AFI - AVION", "AFI - AUTOGIRO", "AFI - PENDULAR", "AFI - AVION AFI - AUTOGIRO"],
+    [
+        "AFI - AVION",
+        "AFI - AUTOGIRO",
+        "AFI - PENDULAR",
+        "AFI - AVION AFI - AUTOGIRO",
+        # Case and surrounding spaces do not matter.
+        " afi - avion",
+    ],
 )
 def test_aircraft_rejects_manufacturer_for_afi_rows(aircraft_class):
     fields = {
