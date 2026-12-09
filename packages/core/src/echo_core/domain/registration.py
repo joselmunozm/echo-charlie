@@ -36,12 +36,12 @@ def normalize_registration(raw: str) -> str:
             f"Invalid Spanish registration (must start with 'EC'): {raw}"
         )
 
+    # Remove all whitespaces
+    normalized = normalized.replace(" ", "")
+
     # If it doesn't have a hyphen after "EC", insert one
     if len(normalized) > PREFIX_LENGTH and normalized[PREFIX_LENGTH] != "-":
         normalized = normalized[:PREFIX_LENGTH] + "-" + normalized[PREFIX_LENGTH:]
-
-    # Remove remaining whitespaces
-    normalized = normalized.replace(" ", "")
 
     # Validate the format (EC- followed by 3 ASCII characters)
     if len(normalized) != CANONICAL_LENGTH or not normalized.startswith("EC-"):

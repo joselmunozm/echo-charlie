@@ -1,6 +1,6 @@
 """Aircraft as listed in the AESA registry."""
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 
 class Aircraft(BaseModel):
@@ -16,3 +16,9 @@ class Aircraft(BaseModel):
     serial_number: str | None
     engine_raw: str | None
     aircraft_class: str
+
+    @model_validator(mode="after")
+    def _afi_manufacturer_none(self) -> "Aircraft":
+        if self.aircraft_class == "AFI" and self.manufacturer is not None:
+            raise ValueError("manufacturer must be None for AFI aircraft class")
+        return self
