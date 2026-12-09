@@ -18,7 +18,7 @@ def split_ad_number(raw: str) -> tuple[str, int]:
     if "R" in raw:
         base, revision = raw.split("R", 1)
         if not revision.isdigit():
-            raise ValueError(f"Invalid AD number revision: {raw}")
+            raise InvalidAdNumberError(f"Invalid AD number revision: {raw}")
         return base, int(revision)
     else:
         return raw, 0
