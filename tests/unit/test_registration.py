@@ -35,14 +35,19 @@ def test_rejects_non_spanish_or_malformed(raw):
         ("ISR-I-24-2018-09-7R2", ("ISR-I-24-2018-09-7", 2)),
         ("ES-212-55-07R4", ("ES-212-55-07", 4)),
         ("SE-1-142-R1", ("SE-1-142", 1)),
+        # Revision of an emergency AD: the "-E" stays with the base.
+        ("2007-0234R1-E", ("2007-0234-E", 1)),
+        # Swedish letter revisions: Rev-A is the first, Rev-B the next.
+        ("SE-1-049-Rev-A", ("SE-1-049", 1)),
+        ("SE-1-016-Rev-B", ("SE-1-016", 2)),
     ],
 )
 def test_ad_number_with_revision_suffix_is_split(raw, expected):
     assert split_ad_number(raw) == expected
 
 
-# An "R" elsewhere, or a suffix that is not "R" plus digits, is part of
-# the number itself.
+# An "R" elsewhere, or a suffix that is not a revision, is part of the
+# number itself.
 @pytest.mark.parametrize(
     "raw",
     [
@@ -55,9 +60,7 @@ def test_ad_number_with_revision_suffix_is_split(raw, expected):
         "G-2071-PRE80",
         "2026-0226-E",
         "2013-0038-CN",
-        "2007-0234R1-E",
-        "SE-1-049-Rev-A",
-        "2019-0123R",
+        "2026-0001-E-CN",
         "R1",
     ],
 )
