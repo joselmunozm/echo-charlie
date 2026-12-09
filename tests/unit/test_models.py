@@ -106,3 +106,33 @@ def test_aircraft_requires_nullable_fields_to_be_passed():
     fields = {"registration": "EC-ABC", "model_raw": "172", "aircraft_class": "AFI"}
     with pytest.raises(ValidationError):
         Aircraft(**fields)
+
+
+# Real registry classes: every amateur-built class starts with "AFI".
+@pytest.mark.parametrize(
+    "aircraft_class",
+    ["AFI - AVION", "AFI - AUTOGIRO", "AFI - PENDULAR", "AFI - AVION AFI - AUTOGIRO"],
+)
+def test_aircraft_rejects_manufacturer_for_afi_rows(aircraft_class):
+    fields = {
+        "registration": "EC-ABC",
+        "manufacturer": "Builder",
+        "model_raw": "RV-7",
+        "serial_number": None,
+        "engine_raw": None,
+        "aircraft_class": aircraft_class,
+    }
+    with pytest.raises(ValidationError):
+        Aircraft(**fields)
+
+
+def test_aircraft_keeps_manufacturer_for_non_afi_rows():
+    aircraft = Aircraft(
+        registration="EC-ABC",
+        manufacturer="PIPER",
+        model_raw="PA-28-161",
+        serial_number=None,
+        engine_raw=None,
+        aircraft_class="AVION",
+    )
+    assert aircraft.manufacturer == "PIPER"
