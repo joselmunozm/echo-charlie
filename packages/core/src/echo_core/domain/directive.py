@@ -31,6 +31,8 @@ def split_ad_number(raw: str) -> tuple[str, int]:
     if not raw or not raw.strip():
         raise InvalidAdNumberError("AD number cannot be empty.")
 
+    raw = raw.strip()
+
     if raw.endswith(EMERGENCY_SUFFIX) and not raw.endswith(LETTER_REVISION_MARK + "E"):
         base, revision = _split_revision(raw.removesuffix(EMERGENCY_SUFFIX))
         return base + EMERGENCY_SUFFIX, revision
