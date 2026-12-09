@@ -114,6 +114,20 @@ Normalization can therefore be redone without downloading again.
     - A footer block sits at the bottom of every page.
 - **Gaps.** 171 rows have no engine model. 22 rows have no class, and 5 have an ambiguous class.
 - **Personal data.** In `AFI` rows the manufacturer column holds the names of private individuals, the builders. The ingest parser drops that field for `AFI` rows; names are never stored, indexed or shown.
+    - Every amateur-built class starts with `AFI`: `AFI - AVION`, `AFI - AUTOGIRO`, `AFI - PENDULAR`, `AFI - HELICOPTERO (VTOL)`, `AFI - PLANEADOR/MOTOPL ANEADOR`, and one row with two classes.
+    - The `Aircraft` model rejects a manufacturer on any class that starts with `AFI`, as a second barrier behind the parser.
+
+### AD number facts (sample of the EASA tool, 9 Dec 2026)
+
+A sample of 1,960 of the 17,509 publications listed in the EASA Safety Publications Tool, one list page in nine across all years:
+
+- **EASA's own.** `2026-0232` (AD), `26-150` (PAD, proposed AD), `2026-0226-E` (emergency AD), `2013-0038-CN` (cancellation notice).
+- **Other authorities** carry a country prefix: `US-2026-22-09`, `CF-2026-61` (Canada), `F-2005-175` (France), `G-2024-0003` (UK), `BR-2026-12-01` (Brazil), `RU-2019-322-02`, `ISR-I-32-25-01-7`, and others.
+- **Revisions** are almost always a trailing `R` plus digits (`2026-0133R1`, `CF-2026-09R2`, `F-2001-547-083R1`). The Swedish authority writes `SE-1-142-R1`.
+- **An "R" that is not a revision** is common: `BR-`, `RU-`, `ISR-`, and old UK numbers such as `G-2071-PRE80`.
+- **Rare shapes** kept whole, with revision 0: a revision before another suffix (`2007-0234R1-E`, 1 in the sample) and letter revisions (`SE-1-049-Rev-A`, 3 in the sample).
+
+`split_ad_number` follows these facts: only a trailing `R` plus digits is a revision, and anything else is part of the number. The rare shapes are a known gap: each of their revisions is stored as a separate number, until ingestion shows they matter.
 
 ### Data model (Phase 1)
 
