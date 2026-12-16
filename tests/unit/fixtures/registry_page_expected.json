@@ -1,0 +1,44 @@
+[
+  {
+    "registration": "EC-QAA",
+    "manufacturer": "PIPER AIRCRAFT",
+    "model_raw": "PA-28-161",
+    "serial_number": "28-1234",
+    "aircraft_class": "AVION"
+  },
+  {
+    "registration": "EC-QBB",
+    "manufacturer": null,
+    "model_raw": "RV-7",
+    "serial_number": null,
+    "aircraft_class": "AFI - AVION"
+  },
+  {
+    "registration": "EC-QCC",
+    "manufacturer": null,
+    "model_raw": "RV-6A",
+    "serial_number": "1234",
+    "aircraft_class": "AFI - AVION"
+  },
+  {
+    "registration": "EC-QDD",
+    "manufacturer": "EXAMPLE AIRCRAFT COMPANY",
+    "model_raw": "EX-100",
+    "serial_number": "EX-0001",
+    "aircraft_class": "AVION"
+  },
+  {
+    "registration": "EC-QEE",
+    "manufacturer": "ACME",
+    "model_raw": "ACME-150",
+    "serial_number": "A-150-07",
+    "aircraft_class": "AVION"
+  },
+  {
+    "registration": "EC-QFF",
+    "manufacturer": null,
+    "model_raw": "PULSAR",
+    "serial_number": null,
+    "aircraft_class": "AFI - AUTOGIRO"
+  }
+]
