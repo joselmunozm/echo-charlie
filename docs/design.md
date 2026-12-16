@@ -108,10 +108,10 @@ Normalization can therefore be redone without downloading again.
 - **Size.** 5,589 active registrations. Classes: 1,970 `AVION`, 1,401 `ULM - AVION`, 1,042 `AFI - AVION` (amateur-built), 481 helicopters, 385 balloons, 138 gliders, 130 ultralight gyroplanes, and a small remainder.
 - **Registration shapes.** Exactly two: `EC-AAA` (4,058) and `EC-AA9` (1,531, ultralights). Normalization therefore accepts `EC-` followed by two letters and one letter or digit, and nothing else.
 - **Layout traps the parser must handle.**
-    - Cells wrap over several lines and are vertically centred, so rows are banded by the registration's y-position.
+    - Every cell has a drawn border, so `pdfplumber`'s table finder reads each row as its 10 cells (5,589 rows, all with a valid registration). Cells that wrap over several lines arrive whole, with `\n` at each break; a break can fall inside a word (`PLANEADOR/MOTOPL\nANEADOR`).
     - The serial column often reads `NO DISPONIBLE`.
-    - Amateur-built rows with several builders repeat the class per line.
-    - A footer block sits at the bottom of every page.
+    - Amateur-built rows with several builders repeat the class per line. Not seen with table extraction (no class cell contains `AFI` twice); probably an artifact of the spike's word grouping. To confirm in Task 8.
+    - A footer block sits at the bottom of every page, outside the table.
 - **Gaps.** 171 rows have no engine model. 22 rows have no class, and 5 have an ambiguous class.
 - **Personal data.** In `AFI` rows the manufacturer column holds the names of private individuals, the builders. The ingest parser drops that field for `AFI` rows; names are never stored, indexed or shown.
     - Every amateur-built class starts with `AFI`: `AFI - AVION`, `AFI - AUTOGIRO`, `AFI - PENDULAR`, `AFI - HELICOPTERO (VTOL)`, `AFI - PLANEADOR/MOTOPL ANEADOR`, and one row with two classes.
@@ -170,7 +170,7 @@ Not covered yet, because their meaning is not verified: a trailing letter withou
 | EASA forbids or blocks automated download | No AD ingestion | Slice-only, cached, rate-limited; question sent to EASA; manual export as fallback |
 | Free-tier limits (OpenRouter 50 per day, Azure SQL 100k vCore-s per month) | Slow evals, paused database | Deterministic path needs no model; recorded responses in tests; database pauses rather than bills |
 | Azure trial is disabled after 30 days (verified, [IaC spike](spikes/2026-12-iac.md)) | Deployed resources stop | Accepted by Jose (2026-12-02): the project is meant to finish within the trial; if not, recreate the environment in another subscription from IaC, whose state lives outside Azure ([ADR-0004](adr/0004-iac-tool-and-state.md)). No pay-as-you-go |
-| Registry layout changes between editions | Ingestion breaks or silently drops rows | Parser asserts unique registrations and a row count within ±5% of the previous edition, or fails |
+| Registry layout changes between editions | Ingestion breaks or silently drops rows | Every page's header row must match a strict layout template (titles and order), and every row must have one cell per column; any mismatch raises a specific error and the template is updated. The parser also asserts unique registrations and a row count within ±5% of the previous edition |
 
 ## 7. Decisions
 
